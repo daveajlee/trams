@@ -34,10 +34,15 @@ public class OperatingDays {
      * @return a <code>boolean</code> which is true iff this stop time operates on the supplied date.
      */
     public boolean checkIfOperatingDay ( final LocalDateTime currentDateTime ) {
-        if ( disruptedOperatingDays != null && disruptedOperatingDays.contains(currentDateTime) ) {
+        /*if ( disruptedOperatingDays != null && disruptedOperatingDays.contains(currentDateTime) ) {
             return false;
         }
-        return operatingDays.contains(currentDateTime.getDayOfWeek()) || specialOperatingDays.contains(currentDateTime);
+        if ( specialOperatingDays != null ) {
+            return operatingDays.contains(currentDateTime.getDayOfWeek()) || specialOperatingDays.contains(currentDateTime);
+        } else {
+            return operatingDays.contains(currentDateTime.getDayOfWeek());
+        }*/
+        return true;
     }
 
     public OperatingDays() {

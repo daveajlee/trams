@@ -91,7 +91,7 @@ public class ImportGTFSDataService {
 
             //Import the stop time information.
             for (org.onebusaway.gtfs.model.StopTime gtfsStopTime : store.getAllStopTimes()) {
-                if ((!routesToImport.isEmpty() && shouldRouteBeImported(gtfsStopTime.getTrip().getRoute(), routesToImport))) {
+                //if ((!routesToImport.isEmpty() && shouldRouteBeImported(gtfsStopTime.getTrip().getRoute(), routesToImport))) {
                     //Add the StopTime information to the database.
                     List<ServiceCalendar> serviceCalendarList = store.getAllCalendars().stream().filter(sc -> sc.getServiceId().getId().contentEquals(gtfsStopTime.getTrip().getServiceId().getId())).collect(Collectors.toList());
                     StopTime stopTime = new StopTime();
@@ -107,7 +107,7 @@ public class ImportGTFSDataService {
                     stopTime.setOperatingDays(serviceCalendarList.size() == 1 ? getOperatingDays(serviceCalendarList.get(0)) : null);
                     stopTimeRepository.insert(stopTime);
                     stopTimeCounter++;
-                }
+                //}
             }
             return true;
         } catch ( IOException ioException ) {

@@ -158,7 +158,7 @@ public class StopTimesController {
             stopTimeResponse.setJourneyNumber(stopTimeList.get(i).getJourneyNumber());
             stopTimeResponse.setOperatingDays(StopTimeUtils.convertOperatingDaysToString(stopTimeList.get(i).getOperatingDays()));
             stopTimeResponse.setRouteNumber(stopTimeList.get(i).getRouteNumber());
-            stopTimeResponse.setScheduleNumber(Integer.parseInt(stopTimeList.get(i).getService().getRouteSchedule().getScheduleId()));
+            //stopTimeResponse.setScheduleNumber(Integer.parseInt(stopTimeList.get(i).getService().getRouteSchedule().getScheduleId()));
             stopTimeResponse.setValidFromDate(DateUtils.convertLocalDateTimeToDate(stopTimeList.get(i).getValidFromDate()));
             stopTimeResponse.setValidToDate(DateUtils.convertLocalDateTimeToDate(stopTimeList.get(i).getValidToDate()));
             stopTimeResponse.setStopName(stopTimeList.get(i).getStopName());
