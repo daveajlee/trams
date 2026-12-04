@@ -1,6 +1,7 @@
 package de.davelee.trams.server.controller;
 
 import de.davelee.trams.server.model.Stop;
+import de.davelee.trams.server.model.StopTime;
 import de.davelee.trams.server.response.StopResponse;
 import de.davelee.trams.server.response.StopsResponse;
 import de.davelee.trams.server.service.StopService;
@@ -116,12 +117,16 @@ public class StopsController {
      * @return a <code>List</code> of <code>Stop</code> objects which may be null if there are no stops in the database.
      */
     private List<Stop> getStopsForRouteNumber ( final String company, final String routeNumber ) {
-        List<Stop> allStops = stopService.getStopsByCompany(company);
-        List<Stop> servedStops = new ArrayList<>();
-        for ( Stop stop : allStops ) {
-            if ( stopTimeService.countStopTimes(company, stop.getName(), routeNumber) > 0 ) {
-                servedStops.add(stop);
+        List<String> stopNames = new ArrayList<String>();
+        List<StopTime> stopTimes = stopTimeService.getStopTimesForRouteNumber(company, routeNumber);
+        for (StopTime stopTime : stopTimes) {
+            if (!stopNames.contains(stopTime.getStopName())) {
+                stopNames.add(stopTime.getStopName());
             }
+        }
+        List<Stop> servedStops = new ArrayList<>();
+        for ( String stopName : stopNames ) {
+            servedStops.add(stopService.getStop(company, stopName));
         }
         return servedStops;
     }

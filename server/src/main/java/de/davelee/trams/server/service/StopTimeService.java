@@ -358,6 +358,15 @@ public class StopTimeService {
     }
 
     /**
+     * Retrieve all stop times for the current company and route number.
+     *
+     */
+    public List<StopTime> getStopTimesForRouteNumber ( final String company, final String routeNumber ) {
+        // Get all of the stop times for this company and route number,
+        return stopTimeRepository.findByCompanyAndRouteNumber(company, routeNumber);
+    }
+
+    /**
      * Retrieve the current position for a vehicle which is allocated to a specific tour.
      * @param company the company that we should retrieve the vehicle for.
      * @param allocatedTour the allocated tour in the format route / route schedule or tour number.
