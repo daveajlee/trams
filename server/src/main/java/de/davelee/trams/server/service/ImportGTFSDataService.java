@@ -190,23 +190,23 @@ public class ImportGTFSDataService {
         //Create empty list
         List<DayOfWeek> operatingDays = new ArrayList<>();
         //Monday
-        if ( serviceCalendar.getMonday() == 1 ) {
+        if ( serviceCalendar.getMonday() >= 1 ) {
             operatingDays.add(DayOfWeek.MONDAY);
         }
         //Tuesday
-        if ( serviceCalendar.getTuesday() == 1 ) {
+        if ( serviceCalendar.getTuesday() >= 1 ) {
             operatingDays.add(DayOfWeek.TUESDAY);
         }
         //Wednesday
-        if ( serviceCalendar.getWednesday() == 1 ) {
+        if ( serviceCalendar.getWednesday() >= 1 ) {
             operatingDays.add(DayOfWeek.WEDNESDAY);
         }
         //Thursday
-        if ( serviceCalendar.getThursday() == 1 ) {
+        if ( serviceCalendar.getThursday() >= 1 ) {
             operatingDays.add(DayOfWeek.THURSDAY);
         }
         //Friday
-        if ( serviceCalendar.getFriday() == 1 ) {
+        if ( serviceCalendar.getFriday() >= 1 ) {
             operatingDays.add(DayOfWeek.FRIDAY);
         }
         //Saturday
