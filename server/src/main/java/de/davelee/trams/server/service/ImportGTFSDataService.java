@@ -1,6 +1,6 @@
 package de.davelee.trams.server.service;
 
-import de.davelee.trams.server.model.OperatingDays;
+import de.davelee.trams.server.model.*;
 import de.davelee.trams.server.model.Route;
 import de.davelee.trams.server.model.Stop;
 import de.davelee.trams.server.model.StopTime;
@@ -189,25 +189,51 @@ public class ImportGTFSDataService {
     private OperatingDays getOperatingDays (final ServiceCalendar serviceCalendar ) {
         //Create empty list
         List<DayOfWeek> operatingDays = new ArrayList<>();
+        List<OperatingDayRanges> operatingDayRanges = new ArrayList<>();
         //Monday
         if ( serviceCalendar.getMonday() >= 1 ) {
             operatingDays.add(DayOfWeek.MONDAY);
+            if ( serviceCalendar.getMonday() == 2 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOL_HOLIDAYS);
+            } else if ( serviceCalendar.getMonday() == 3 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOLDAYS);
+            }
         }
         //Tuesday
         if ( serviceCalendar.getTuesday() >= 1 ) {
             operatingDays.add(DayOfWeek.TUESDAY);
+            if ( serviceCalendar.getTuesday() == 2 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOL_HOLIDAYS);
+            } else if ( serviceCalendar.getTuesday() == 3 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOLDAYS);
+            }
         }
         //Wednesday
         if ( serviceCalendar.getWednesday() >= 1 ) {
             operatingDays.add(DayOfWeek.WEDNESDAY);
+            if ( serviceCalendar.getWednesday() == 2 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOL_HOLIDAYS);
+            } else if ( serviceCalendar.getWednesday() == 3 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOLDAYS);
+            }
         }
         //Thursday
         if ( serviceCalendar.getThursday() >= 1 ) {
             operatingDays.add(DayOfWeek.THURSDAY);
+            if ( serviceCalendar.getThursday() == 2 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOL_HOLIDAYS);
+            } else if ( serviceCalendar.getThursday() == 3 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOLDAYS);
+            }
         }
         //Friday
         if ( serviceCalendar.getFriday() >= 1 ) {
             operatingDays.add(DayOfWeek.FRIDAY);
+            if ( serviceCalendar.getFriday() == 2 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOL_HOLIDAYS);
+            } else if ( serviceCalendar.getFriday() == 3 ) {
+                operatingDayRanges.add(OperatingDayRanges.SCHOOLDAYS);
+            }
         }
         //Saturday
         if ( serviceCalendar.getSaturday() == 1 ) {
@@ -218,7 +244,11 @@ public class ImportGTFSDataService {
             operatingDays.add(DayOfWeek.SUNDAY);
         }
         //Return complete list of operating days.
-        return new OperatingDays(operatingDays, null, null);
+        OperatingDays operatingDaysObj = new OperatingDays(operatingDays, null, null);
+        if (!operatingDayRanges.isEmpty()) {
+            operatingDaysObj.setOperatingDayRanges(operatingDayRanges);
+        }
+        return operatingDaysObj;
     }
 
 }

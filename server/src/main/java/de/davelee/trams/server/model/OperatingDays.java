@@ -28,6 +28,11 @@ public class OperatingDays {
     private List<LocalDateTime> disruptedOperatingDays;
 
     /**
+     * Ranges where this service operates such as schooldays or school holidays.
+     */
+    private List<OperatingDayRanges> operatingDayRanges;
+
+    /**
      * Check if the supplied date is an operating day for this stop time. This means either that the stop times
      * run on this day of the week or on the supplied date and that this is not disrupted because of construction etc.
      * @param currentDateTime a <code>LocalDateTime</code> containing the date to check.
@@ -78,12 +83,21 @@ public class OperatingDays {
         this.disruptedOperatingDays = disruptedOperatingDays;
     }
 
+    public List<OperatingDayRanges> getOperatingDayRanges() {
+        return operatingDayRanges;
+    }
+
+    public void setOperatingDayRanges(List<OperatingDayRanges> operatingDayRanges) {
+        this.operatingDayRanges = operatingDayRanges;
+    }
+
     @Override
     public String toString() {
         return "OperatingDays{" +
                 "operatingDays=" + operatingDays +
                 ", specialOperatingDays=" + specialOperatingDays +
                 ", disruptedOperatingDays=" + disruptedOperatingDays +
+                ", operatingDayRanges=" + operatingDayRanges +
                 '}';
     }
 }

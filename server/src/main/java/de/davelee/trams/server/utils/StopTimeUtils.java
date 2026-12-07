@@ -1,5 +1,6 @@
 package de.davelee.trams.server.utils;
 
+import de.davelee.trams.server.model.OperatingDayRanges;
 import de.davelee.trams.server.model.OperatingDays;
 
 import java.time.DayOfWeek;
@@ -30,6 +31,12 @@ public class StopTimeUtils {
         if ( operatingDays.getSpecialOperatingDays() != null ) {
             for ( LocalDateTime operatingDate : operatingDays.getSpecialOperatingDays() ) {
                 operatingDaysStrList.add(DateUtils.convertLocalDateTimeToDate(operatingDate));
+            }
+        }
+        // Then add the date ranges if appropriate.
+        if ( operatingDays.getOperatingDayRanges() != null ) {
+            for (OperatingDayRanges operatingDayRanges: operatingDays.getOperatingDayRanges()) {
+                operatingDaysStrList.add(operatingDayRanges.name());
             }
         }
         //Return the list.
