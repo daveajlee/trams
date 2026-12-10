@@ -1,12 +1,16 @@
 package de.davelee.trams.server.service;
 
+import de.davelee.trams.server.constant.VehicleStatus;
+import de.davelee.trams.server.constant.VehicleType;
 import de.davelee.trams.server.model.*;
 import de.davelee.trams.server.model.Route;
 import de.davelee.trams.server.model.Stop;
 import de.davelee.trams.server.model.StopTime;
+import de.davelee.trams.server.model.Vehicle;
 import de.davelee.trams.server.repository.RouteRepository;
 import de.davelee.trams.server.repository.StopTimeRepository;
 import de.davelee.trams.server.repository.StopRepository;
+import de.davelee.trams.server.repository.VehicleRepository;
 import de.davelee.trams.server.utils.DateUtils;
 import de.davelee.trams.server.utils.RouteUtils;
 import de.davelee.trams.server.utils.StopUtils;
@@ -19,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.io.IOException;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +44,8 @@ public class ImportGTFSDataService {
 
     @Autowired
     private StopTimeRepository stopTimeRepository;
+    @Autowired
+    private VehicleRepository vehicleRepository;
 
     /**
      * Read a gtfs folder and extract all departures from the supplied file and store them in the mongo db.
@@ -108,6 +115,22 @@ public class ImportGTFSDataService {
                     stopTimeRepository.insert(stopTime);
                     stopTimeCounter++;
                 //}
+            }
+
+            // Import the vehicle information.
+            for (org.onebusaway.gtfs.model.Vehicle gtfsVehicle : store.getAllVehicles()) {
+                Vehicle vehicle = new Vehicle();
+                vehicle.setCompany(store.getAgencyForId(gtfsVehicle.getId().getAgencyId()).getName());
+                vehicle.setDeliveryDate(LocalDateTime.now());
+                vehicle.setInspectionDate(LocalDateTime.now());
+                vehicle.setFleetNumber(gtfsVehicle.getId().getId());
+                vehicle.setLivery("");
+                vehicle.setVehicleType(VehicleType.BUS);
+                vehicle.setVehicleStatus(VehicleStatus.DELIVERED);
+                vehicle.setSeatingCapacity(gtfsVehicle.getSeatedCapacity());
+                vehicle.setStandingCapacity(gtfsVehicle.getStandingCapacity());
+                vehicle.setModelName(gtfsVehicle.getDescription());
+                vehicleRepository.insert(vehicle);
             }
             return true;
         } catch ( IOException ioException ) {
