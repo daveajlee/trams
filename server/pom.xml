@@ -92,6 +92,13 @@
             <version>1.14.1</version>
         </dependency>
 
+        <!-- GSON to import JSON -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.15.0</version>
+        </dependency>
+
         <!-- Commons library to process strings -->
         <dependency>
             <groupId>org.apache.commons</groupId>

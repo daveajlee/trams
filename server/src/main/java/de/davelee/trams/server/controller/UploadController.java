@@ -1,6 +1,8 @@
 package de.davelee.trams.server.controller;
 
+import com.google.gson.Gson;
 import de.davelee.trams.server.request.ImportZipRequest;
+import de.davelee.trams.server.request.ImportJsonRequest;
 import de.davelee.trams.server.service.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -9,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import de.davelee.trams.server.model.Person;
 
 import java.util.*;
 
@@ -26,6 +29,9 @@ public class UploadController {
 
     @Autowired
     private ImportCSVDataService csvDataService;
+
+    @Autowired
+    private ImportDriverDataService driverDataService;
 
     @Autowired
     private FileSystemStorageService fileSystemStorageService;
@@ -57,6 +63,31 @@ public class UploadController {
             }
         }
         return ResponseEntity.unprocessableEntity().build();
+    }
+
+    /**
+     * Upload a json file containing fake people who can be used as drivers.
+     * @param importJsonRequest a <code>ImportJsonRequest</code> containing the json file.
+     * @return a <code>ResponseEntity</code> object which returns the http status of this method if it was successful or not.
+     */
+    @PostMapping("/people")
+    @CrossOrigin
+    @Operation(summary = "Upload People Data file", description="Upload a JSON file with people data to TraMS")
+    @ApiResponses(value = {@ApiResponse(responseCode="200",description="Successfully imported JSON Data"), @ApiResponse(responseCode="422",description="Entity could not be processed because file was not valid")})
+    public ResponseEntity<Void> handleFileUpload(@ModelAttribute final ImportJsonRequest importJsonRequest) {
+        try {
+            String personList = new String(importJsonRequest.getFile().getBytes());
+            Gson gson = new Gson();
+            Person[] content = gson.fromJson(personList, Person[].class);
+            int numberDriversToImport = Integer.parseInt(importJsonRequest.getNumDriversToImport());
+            if ( numberDriversToImport > content.length ) {
+                return ResponseEntity.unprocessableEntity().build();
+            }
+            driverDataService.importDriversFromPersonList(content, importJsonRequest.getCompany(), numberDriversToImport);
+            return ResponseEntity.ok().build();
+        } catch ( Exception exception ) {
+            return ResponseEntity.unprocessableEntity().build();
+        }
     }
 
 }

@@ -1,6 +1,6 @@
 mongo:
   databaseName: trams
-  url: ${MONGODB_URI:mongodb://mongoadmin:mymongodb@localhost:27017/trams}
+  url: ${MONGODB_URI:mongodb://mongoadmin:mymongodb@localhost:27017}
 spring:
   application:
     name: trams-server
