@@ -34,8 +34,8 @@ public class ShiftController {
      * @return a <code>ResponseEntity</code> containing the results of the action.
      */
     @Operation(summary = "Create a shift", description = "Create a shift")
-    @PostMapping(value = "/")
     @CrossOrigin
+    @PostMapping(value = "/")
     @ApiResponses(value = {@ApiResponse(responseCode = "200", description = "Successfully created shift"), @ApiResponse(responseCode = "409", description = "Shift conflicted with a shift that already exists")})
     public ResponseEntity<Void> createShift(@RequestBody CreateShiftRequest createShiftRequest) {
         //Check that the request is valid.

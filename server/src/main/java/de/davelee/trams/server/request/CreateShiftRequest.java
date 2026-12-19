@@ -1,5 +1,7 @@
 package de.davelee.trams.server.request;
 
+import java.util.Arrays;
+
 public class CreateShiftRequest {
 
     private String name;
