@@ -1,7 +1,9 @@
 package de.davelee.trams.server.service;
 
 import de.davelee.trams.server.model.Shift;
+import de.davelee.trams.server.model.ShiftTask;
 import de.davelee.trams.server.repository.ShiftRepository;
+import de.davelee.trams.server.repository.ShiftTaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +19,9 @@ public class ShiftService {
 
     @Autowired
     private ShiftRepository shiftRepository;
+
+    @Autowired
+    private ShiftTaskRepository shiftTaskRepository;
 
     /**
      * Add the supplied shift to the database.
@@ -85,4 +90,26 @@ public class ShiftService {
             shifts.forEach(shiftRepository::delete);
         }
     }
+
+    /**
+     * Add the supplied task to the supplied shift in the database.
+     * @param shiftTask <code>ShiftTask</code> object containing the information about the task to be added.
+     * @return a <code>boolean</code> which is true iff the task was added successfully.
+     */
+    public boolean addShiftTask(final ShiftTask shiftTask) {
+        //If the task is valid, then attempt to add task to db.
+        return shiftTaskRepository.insert(shiftTask) != null;
+    }
+
+    /**
+     * Retrieve the tasks for the specified shift for the specified company.
+     * @param company a <code>String</code> object with the name of the company.
+     * @param shiftName a <code>String</code> object with the name of the shift.
+     * @return a <code>List</code> of <code>ShiftTasks</code> object with the tasks found.
+     */
+    public List<ShiftTask> retrieveShiftTasksByCompanyAndShiftName(final String company, final String shiftName) {
+        // Return the tasks found.
+        return shiftTaskRepository.findByCompanyAndShiftName(company, shiftName);
+    }
+
 }

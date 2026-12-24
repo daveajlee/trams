@@ -1,7 +1,11 @@
 package de.davelee.trams.server.controller;
 
 import de.davelee.trams.server.model.Shift;
+import de.davelee.trams.server.model.ShiftTask;
+import de.davelee.trams.server.request.AddShiftTaskRequest;
 import de.davelee.trams.server.request.CreateShiftRequest;
+import de.davelee.trams.server.response.ShiftTaskResponse;
+import de.davelee.trams.server.response.ShiftTasksResponse;
 import de.davelee.trams.server.service.ShiftService;
 import de.davelee.trams.server.utils.DateUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -55,13 +59,84 @@ public class ShiftController {
         shift.setEndTime(DateUtils.convertTimeToLocalTime(createShiftRequest.getEndTime()));
         shift.setDays(createShiftRequest.getDays());
         shift.setCategory(createShiftRequest.getCategory());
-        System.out.println(shift);
         if (shiftService.addShift(shift)) {
             //Return ok if it was added successfully.
             return ResponseEntity.ok().build();
         }
         //Otherwise return an empty 500 response.
         return ResponseEntity.status(500).build();
+    }
+
+    /**
+     * Insert a task for a particular shift.
+     * @param addShiftTaskRequest a <code>AddShiftTaskRequest</code> object containing the task and shift information.
+     * @return a <code>ResponseEntity</code> object containing the results of the action.
+     */
+    @PostMapping("/tasks")
+    @CrossOrigin
+    @Operation(summary = "Retrieve tasks for a shift", description="Retrieve tasks for a shift")
+    @ApiResponses(value = {@ApiResponse(responseCode = "200", description = "Successfully created shift"), @ApiResponse(responseCode = "409", description = "Shift does not already exist")})
+    public ResponseEntity<Void> addShiftTask(@RequestBody AddShiftTaskRequest addShiftTaskRequest) {
+        //First of all, check if the company and/or shift fields are empty or null, then return bad request.
+        if (addShiftTaskRequest.getCompany().isBlank() || addShiftTaskRequest.getShiftName().isBlank()) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        // Convert the request to the database object.
+        ShiftTask shiftTask = new ShiftTask();
+        shiftTask.setCompany(addShiftTaskRequest.getCompany());
+        shiftTask.setTask(addShiftTaskRequest.getTask());
+        shiftTask.setShiftName(addShiftTaskRequest.getShiftName());
+        shiftTask.setStartTime(DateUtils.convertTimeToLocalTime(addShiftTaskRequest.getStartTime()));
+        shiftTask.setEndTime(DateUtils.convertTimeToLocalTime(addShiftTaskRequest.getEndTime()));
+        shiftTask.setStartLocation(addShiftTaskRequest.getStartLocation());
+        shiftTask.setStopLocation(addShiftTaskRequest.getEndLocation());
+        shiftTask.setJourneyNumber(addShiftTaskRequest.getJourneyNumber());
+        // Create the shift task.
+        if (shiftService.addShiftTask(shiftTask)) {
+            //Return ok if it was added successfully.
+            return ResponseEntity.ok().build();
+        }
+        //Otherwise return an empty 500 response.
+        return ResponseEntity.status(500).build();
+    }
+
+    /**
+     * Get all tasks for a particular shift.
+     * @param company a <code>String</code> containing the name of the company to search for.
+     * @param shiftName a <code>String</code> containing the name of the shift to retrieve tasks for.
+     * @return a <code>ResponseEntity</code> object containing the results of the action.
+     */
+    @GetMapping("/tasks")
+    @CrossOrigin
+    @Operation(summary = "Retrieve tasks for a shift", description="Retrieve tasks for a shift")
+    @ApiResponses(value = {@ApiResponse(responseCode="200",description="Successfully retrieved tasks for shift")})
+    public ResponseEntity<ShiftTasksResponse> retrieveTasks (final String company, final String shiftName ) {
+        //First of all, check if the company field and/or name and/or category fields are empty or null, then return bad request.
+        if (company.isBlank() || shiftName.isBlank()) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        // Get the tasks for this shift.
+        List<ShiftTask> shiftTasks = shiftService.retrieveShiftTasksByCompanyAndShiftName(company, shiftName);
+        // Create the response object.
+        ShiftTasksResponse shiftTasksResponse = new ShiftTasksResponse();
+        ShiftTaskResponse[] shiftTaskResponseArray = new ShiftTaskResponse[shiftTasks.size()];
+        // Convert the tasks to a response object.
+        for ( int i = 0; i < shiftTasks.size(); i++ ) {
+            ShiftTaskResponse shiftTaskResponse = new ShiftTaskResponse();
+            shiftTaskResponse.setTask(shiftTasks.get(i).getTask());
+            shiftTaskResponse.setStartTime(DateUtils.convertLocalTimeToTime(shiftTasks.get(i).getStartTime()));
+            shiftTaskResponse.setEndTime(DateUtils.convertLocalTimeToTime(shiftTasks.get(i).getEndTime()));
+            shiftTaskResponse.setStartLocation(shiftTasks.get(i).getStartLocation());
+            shiftTaskResponse.setEndLocation(shiftTasks.get(i).getStopLocation());
+            shiftTaskResponse.setJourneyNumber(shiftTasks.get(i).getJourneyNumber());
+            shiftTaskResponse.setShiftName(shiftTasks.get(i).getShiftName());
+            shiftTaskResponse.setCompany(shiftTasks.get(i).getCompany());
+            shiftTaskResponseArray[i] = shiftTaskResponse;
+        }
+        shiftTasksResponse.setShiftTaskResponses(shiftTaskResponseArray);
+        shiftTasksResponse.setCount((long) shiftTaskResponseArray.length);
+        // Return the response object.
+        return ResponseEntity.ok(shiftTasksResponse);
     }
 
     /**
