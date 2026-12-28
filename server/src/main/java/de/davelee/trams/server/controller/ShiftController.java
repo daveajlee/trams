@@ -4,6 +4,7 @@ import de.davelee.trams.server.model.Shift;
 import de.davelee.trams.server.model.ShiftTask;
 import de.davelee.trams.server.request.AddShiftTaskRequest;
 import de.davelee.trams.server.request.CreateShiftRequest;
+import de.davelee.trams.server.response.ShiftResponse;
 import de.davelee.trams.server.response.ShiftTaskResponse;
 import de.davelee.trams.server.response.ShiftTasksResponse;
 import de.davelee.trams.server.service.ShiftService;
@@ -137,6 +138,38 @@ public class ShiftController {
         shiftTasksResponse.setCount((long) shiftTaskResponseArray.length);
         // Return the response object.
         return ResponseEntity.ok(shiftTasksResponse);
+    }
+
+    /**
+     * Retrieve a shift matching the name stored in the database for a particular company.
+     * @param company a <code>String</code> containing the name of the company to search for.
+     * @param category a <code>String</code> containing the category to search for.
+     * @param name a <code>String</code> containing the name of the shift to search for.
+     * @return a <code>ResponseEntity</code> object containing the results of the action.
+     */
+    @GetMapping("/")
+    @CrossOrigin
+    @Operation(summary = "Retrieve a shift", description="Retrieve a shift")
+    @ApiResponses(value = {@ApiResponse(responseCode="200",description="Successfully retrieved shift")})
+    public ResponseEntity<ShiftResponse> retrieveShift (final String company, final String category, final String name ) {
+        //First of all, check if the company field and/or name fields are empty or null, then return bad request.
+        if (company.isBlank() || name.isBlank() || category.isBlank() ) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+        //Delete shift matching the specified criteria.
+        List<Shift> shifts = shiftService.retrieveShiftsByCompanyAndCategoryAndName(company, category, name);
+        if ( !shifts.isEmpty() ) {
+            ShiftResponse shiftResponse = new ShiftResponse();
+            shiftResponse.setCompany(shifts.getFirst().getCompany());
+            shiftResponse.setName(shifts.getFirst().getName());
+            shiftResponse.setStartTime(DateUtils.convertLocalTimeToTime(shifts.getFirst().getStartTime()));
+            shiftResponse.setEndTime(DateUtils.convertLocalTimeToTime(shifts.getFirst().getEndTime()));
+            shiftResponse.setCategory(shifts.getFirst().getCategory());
+            shiftResponse.setDays(shifts.getFirst().getDays());
+            return ResponseEntity.ok(shiftResponse);
+        }
+        //Return ok.
+        return ResponseEntity.ok().build();
     }
 
     /**
