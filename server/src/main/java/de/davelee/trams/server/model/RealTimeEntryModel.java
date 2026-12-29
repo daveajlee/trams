@@ -7,24 +7,41 @@ package de.davelee.trams.server.model;
  */
 public class RealTimeEntryModel {
 	
-	private Route route;
+	private String routeNumber;
+	private String journeyNumber;
 	private String destination;
 	private int mins;
 
 	/**
-	 * Return the route object containing the route information for this real time entry.
-	 * @return a <code>Route</code> containing the route information.
+	 * Return the route number for this real time entry.
+	 * @return a <code>String</code> containing the route number.
 	 */
-	public Route getRoute() {
-		return route;
+	public String getRouteNumber() {
+		return routeNumber;
 	}
 
 	/**
-	 * Set the route object containing the route information for this real time entry.
-	 * @param route a <code>Route</code> containing the route information.
+	 * Set the route number for this real time entry.
+	 * @param routeNumber a <code>String</code> containing the route number.
 	 */
-	public void setRoute(final Route route) {
-		this.route = route;
+	public void setRouteNumber(final String routeNumber) {
+		this.routeNumber = routeNumber;
+	}
+
+	/**
+	 * Return the journey number for this real time entry.
+	 * @return a <code>String</code> containing the journey number.
+	 */
+	public String getJourneyNumber() {
+		return journeyNumber;
+	}
+
+	/**
+	 * Set the journey number for this real time entry.
+	 * @param journeyNumber a <code>String</code> containing the journey number.
+	 */
+	public void setJourneyNumber(final String journeyNumber) {
+		this.journeyNumber = journeyNumber;
 	}
 
 	/**

@@ -1,7 +1,6 @@
 package de.davelee.trams.server.model;
 
 import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -39,15 +38,15 @@ public class OperatingDays {
      * @return a <code>boolean</code> which is true iff this stop time operates on the supplied date.
      */
     public boolean checkIfOperatingDay ( final LocalDateTime currentDateTime ) {
-        /*if ( disruptedOperatingDays != null && disruptedOperatingDays.contains(currentDateTime) ) {
+        if ( disruptedOperatingDays != null && disruptedOperatingDays.contains(currentDateTime) ) {
             return false;
         }
         if ( specialOperatingDays != null ) {
             return operatingDays.contains(currentDateTime.getDayOfWeek()) || specialOperatingDays.contains(currentDateTime);
         } else {
+
             return operatingDays.contains(currentDateTime.getDayOfWeek());
-        }*/
-        return true;
+        }
     }
 
     public OperatingDays() {

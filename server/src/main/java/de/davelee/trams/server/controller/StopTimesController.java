@@ -173,9 +173,7 @@ public class StopTimesController {
      * route. Further the language can be supplied for formatting purposes.
      * @param stop a <code>String</code> with the name of the stop to retrieve departures for.
      * @param numDepartures a <code>int</code> with the number of next departures to return.
-     * @param operator a <code>String</code> with the name of the operator to retrieve departures for.
-     * @param language a <code>String</code> with the language code e.g. DE or UK to use for formatting purposes.
-     * @param route a <code>String</code> with the name of the route to retrieve departures for (optional)
+     * @param company a <code>String</code> with the name of the company to retrieve departures for.
      * @return a <code>RealTimeModel</code> with the next departures matching the specified criteria.
      */
     @GetMapping("/nextDepartures")
@@ -186,22 +184,21 @@ public class StopTimesController {
     public RealTimeModel nextDepartures(
             final String stop,
             final int numDepartures,
-            final String operator,
-            final String language,
-            final String route) {
+            final String company) {
         //Get the current date and time.
         RealTimeModel realTimeModel = new RealTimeModel();
         LocalDateTime localDateTime = LocalDateTime.now();
         realTimeModel.setTimestamp(DateUtils.convertLocalDateTimeToDate(localDateTime));
         List<RealTimeEntryModel> realTimeEntryModels = new ArrayList<>();
         //Get the departures from this stop - optionally only for a particular route.
-        List<StopTime> stopTimes = stopTimeService.getDeparturesByDate(stop, operator, DateUtils.convertLocalDateTimeToDate(LocalDateTime.now()), "");
+        List<StopTime> stopTimes = stopTimeService.getDeparturesByDate(stop, company, DateUtils.convertLocalDateTimeToDate(LocalDateTime.now()), "");
         stopTimes.stream().
                 filter(stopTime -> stopTime.getDepartureTime().isAfter(LocalTime.of(localDateTime.getHour(), localDateTime.getMinute()))).
                 forEach(stopTime -> {
                     RealTimeEntryModel realTimeEntryModel = new RealTimeEntryModel();
                     realTimeEntryModel.setMins((int) Duration.between(LocalTime.now(), stopTime.getDepartureTime()).getSeconds() / 60);
-                    realTimeEntryModel.setRoute(routeService.getRoutesByCompanyAndRouteNumber(operator, stopTime.getRouteNumber()).getFirst());
+                    realTimeEntryModel.setRouteNumber(stopTime.getRouteNumber());
+                    realTimeEntryModel.setJourneyNumber(stopTime.getJourneyNumber());
                     if ( stopTime.getDestination().contentEquals(stop)) {
                         realTimeEntryModel.setDestination("Journey Terminates Here");
                     } else {
